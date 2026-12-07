@@ -1,68 +1,140 @@
-Phase 10 — Package Manager
+# Phase 10 — Package Manager
 
-Status: Planned
-Project: Kupln
+**Status: Partially Implemented — Metadata Validation and Core Foundations**
+
+Project: Kupln  
 Repository: https://github.com/mhaprq-cmd/Kupln
 
-1. Purpose
+## 1. Purpose
 
-Phase 10 defines the architecture and initial requirements for the official Kupln Package Manager.
+Phase 10 establishes the architecture and implementation foundations for the official Kupln Package Manager.
 
-It will eventually manage project dependencies, package versions, dependency resolution, and package integrity.
+The current implementation provides package manifest validation, lockfile validation and serialization, deterministic dependency resolution against explicitly supplied package metadata, SHA-256 integrity utilities, structured package errors, and initial Developer Tools CLI integration.
 
-This document is a specification, not a claim that the package manager has been implemented.
+This phase is not considered fully complete. Package installation, downloadable package distribution, and Registry integration remain unavailable.
 
-2. Core Requirements
+## 2. Implemented Capabilities
 
-The Package Manager must support, as its architecture develops:
+The repository currently provides the following foundations:
 
-- Project metadata through "kupln.toml".
-- Dependency version declarations.
-- Deterministic dependency resolution.
-- Lock files through "kupln.lock".
-- Package integrity verification.
-- Clear dependency and configuration errors.
-- Integration with Kupln Developer Tools.
-- Future integration with the Kupln Registry.
+- Project metadata parsing and validation through `kupln.toml`.
+- Exact package and dependency version validation.
+- Lockfile parsing, validation, deterministic serialization, and file writing through `kupln.lock`.
+- Deterministic resolution of direct and transitive dependencies against supplied package metadata.
+- Detection of unavailable packages and versions, conflicting versions, dependency cycles, and self-dependencies.
+- SHA-256 calculation and verification for bytes and local files.
+- Dedicated error types for manifest validation, lockfile validation, dependency resolution, and package integrity.
+- CLI validation through `kupln package manifest` and `kupln package lock`.
+- Automated tests covering the implemented package-management foundations and CLI validation paths.
 
-3. Architecture
+These capabilities describe the existing implementation, not a complete package installation or distribution workflow.
 
-The Package Manager must remain separate from the compiler and CLI.
+## 3. Architecture
 
-It must use documented interfaces and must not duplicate compiler responsibilities.
+The package-management subsystem must remain modular and separate from compiler implementation details.
 
-GitHub may serve as an initial storage provider, but it must not define the permanent architecture of the Kupln Registry.
+Its interfaces must allow future integration with the Kupln Developer Tools and Registry without making GitHub, a particular hosting provider, or a specific storage implementation the permanent architectural foundation.
 
 The core language and essential development capabilities should remain free to use.
 
-4. Security and Validation
+The package manager must not duplicate compiler responsibilities.
 
-The implementation must validate package metadata, versions, checksums, and dependency information.
+## 4. Manifest and Lockfile
 
-It must not silently accept corrupted packages or hide dependency-resolution failures.
+### 4.1 Manifest
+
+The current manifest implementation validates:
+
+- Package name and exact semantic version.
+- Declared dependency names and exact versions.
+- Supported fields and TOML structure.
+- Invalid declarations and self-dependencies.
+
+The current schema is intentionally limited. Additional metadata fields must not be treated as supported unless they are explicitly implemented and tested.
+
+### 4.2 Lockfile
+
+The current lockfile implementation validates:
+
+- Lockfile format version.
+- Package name and version.
+- Dependency names and exact versions.
+- SHA-256 digest syntax.
+- Duplicate dependencies and self-dependencies.
+
+Lockfile serialization is deterministic, and writing uses an atomic replacement strategy.
+
+Validating a digest field does not establish that a downloaded package's contents match that digest. Actual package-content verification requires the integrity utilities to be applied to the corresponding bytes or file.
+
+## 5. Dependency Resolution
+
+The current resolver supports exact-version resolution of direct and transitive dependencies against package metadata supplied by the caller.
+
+It returns dependencies in deterministic order and reports missing packages, missing exact versions, conflicting versions, and dependency cycles.
+
+The current resolver does not access a network Registry, discover remote package versions, download dependencies, or install packages.
+
+Version ranges and automatic upgrades are not supported by this implementation.
+
+## 6. Package Integrity and Security
+
+The current integrity utilities calculate and verify SHA-256 digests for byte sequences and local files.
+
+They reject malformed expected digests and report file-access or integrity errors through a dedicated error type.
+
+These utilities provide a foundation for integrity verification. They do not independently establish package authenticity, publisher identity, or trustworthiness.
+
+Digital signatures, publisher verification, Registry security, and end-to-end verification of downloaded package artifacts require separate implementation and testing.
 
 Existing Project Guard and GitHub Actions protections must remain unchanged unless explicitly authorized.
 
-5. Out of Scope
+## 7. Developer Tools Integration
 
-This phase does not automatically implement a public Registry, cloud hosting, paid services, or a complete package website.
+The CLI currently supports:
 
-These require separate implementation and verification.
+- `kupln package manifest [path]` — validate and report a manifest.
+- `kupln package lock [path]` — validate and report a lockfile.
 
-6. Acceptance Criteria
+The default filenames are `kupln.toml` and `kupln.lock`, respectively.
 
-Phase 10 may be closed for its approved scope only when:
+The commands report validation errors with a non-success exit code.
 
-- Package metadata and lock-file formats are defined.
-- Dependency resolution is deterministic.
-- Integrity checks are implemented and tested.
-- Errors are reported clearly.
-- Developer Tools integration is verified.
-- Existing tests and Project Guard pass.
-- Documentation matches the actual implementation.
+The parent command `kupln package` without a supported subcommand remains unavailable for package creation. The CLI does not currently expose a complete dependency-installation, package-download, or publication workflow.
 
-7. Development Rule
+## 8. Out of Scope
 
-Inspect the repository and its previous phases before implementation. Work file by file, validate each change, and never describe planned functionality as completed.
+The following capabilities must not be described as implemented:
 
-Final Status: Planned — Documentation Baseline.
+- Package artifact creation and distribution.
+- Dependency downloading or installation.
+- Network-backed dependency resolution.
+- A public Kupln Registry.
+- Registry publishing and package website functionality.
+- Cloud hosting or paid package services.
+- Digital signatures and complete publisher-authentication workflows.
+- A complete end-to-end workflow that verifies and installs downloaded packages.
+
+These capabilities require their own implementation, tests, and verification.
+
+## 9. Remaining Acceptance Criteria
+
+Phase 10 must not be marked complete until its approved scope has been reviewed against the actual repository and the relevant checks pass.
+
+Remaining work includes:
+
+- Complete the CLI test coverage for manifest and lockfile validation.
+- Update the README to describe the implemented commands accurately.
+- Verify the relevant automated tests and Project Guard results.
+- Review the implemented manifest, lockfile, resolver, and integrity interfaces for consistency.
+- Confirm that documentation distinguishes implemented foundations from unavailable installation, distribution, and Registry capabilities.
+- Document any deliberately deferred requirements before deciding whether the phase can be closed for a narrower approved scope.
+
+Future Registry, hosting, and paid-service work must remain separate from the current implementation scope.
+
+## 10. Development Rule
+
+Inspect the repository before implementation, work one file at a time, and validate every change before proceeding.
+
+Do not describe planned functionality as implemented. Do not declare this phase complete solely because metadata validation or individual tests pass.
+
+**Final Status: Partially Implemented — Metadata Validation and Core Foundations.**
