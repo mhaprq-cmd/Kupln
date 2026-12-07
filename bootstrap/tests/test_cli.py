@@ -35,6 +35,30 @@ SEMANTIC_ERROR_SOURCE = (
     "class Beta extends Alpha {}"
 )
 
+VALID_MANIFEST = (
+    "[package]\n"
+    'name = "sample-app"\n'
+    'version = "1.0.0"\n'
+    "\n"
+    "[dependencies]\n"
+    'alpha = "1.2.3"\n'
+)
+
+VALID_LOCKFILE = {
+    "lockfile_version": 1,
+    "package": {
+        "name": "sample-app",
+        "version": "1.0.0",
+    },
+    "dependencies": [
+        {
+            "name": "alpha",
+            "version": "1.2.3",
+            "sha256": "a" * 64,
+        },
+    ],
+}
+
 
 class CLITests(unittest.TestCase):
     def setUp(self) -> None:
@@ -48,6 +72,32 @@ class CLITests(unittest.TestCase):
         filename: str = "sample.kpl",
     ) -> Path:
         path = self.root / filename
+        path.write_text(content, encoding="utf-8")
+        return path
+
+    def write_manifest(
+        self,
+        content: str = VALID_MANIFEST,
+        filename: str = "kupln.toml",
+    ) -> Path:
+        path = self.root / filename
+        path.write_text(content, encoding="utf-8")
+        return path
+
+    def write_lockfile(
+        self,
+        data: dict | str | None = None,
+        filename: str = "kupln.lock",
+    ) -> Path:
+        path = self.root / filename
+
+        if data is None:
+            content = json.dumps(VALID_LOCKFILE)
+        elif isinstance(data, str):
+            content = data
+        else:
+            content = json.dumps(data)
+
         path.write_text(content, encoding="utf-8")
         return path
 
@@ -87,6 +137,7 @@ class CLITests(unittest.TestCase):
         self.assertIn("check", stdout)
         self.assertIn("ir", stdout)
         self.assertIn("build", stdout)
+        self.assertIn("package", stdout)
         self.assertEqual(stderr, "")
 
     def test_version_does_not_invent_a_release_number(self) -> None:
@@ -220,6 +271,125 @@ class CLITests(unittest.TestCase):
         self.assertIn("ERROR:", stderr)
         self.assertIn("Unsupported top-level construct", stderr)
 
+    def test_package_manifest_accepts_valid_file(self) -> None:
+        manifest_path = self.write_manifest()
+
+        result, stdout, stderr = self.invoke(
+            ["package", "manifest", str(manifest_path)]
+        )
+
+        self.assertEqual(result, EXIT_SUCCESS)
+        self.assertIn("PASS: package manifest is valid", stdout)
+        self.assertIn("Package: sample-app@1.0.0", stdout)
+        self.assertIn("Direct dependencies: 1", stdout)
+        self.assertIn("alpha@1.2.3", stdout)
+        self.assertEqual(stderr, "")
+
+    def test_package_manifest_reports_missing_file(self) -> None:
+        missing_path = self.root / "missing.toml"
+
+        result, stdout, stderr = self.invoke(
+            ["package", "manifest", str(missing_path)]
+        )
+
+        self.assertEqual(result, EXIT_OPERATION_ERROR)
+        self.assertEqual(stdout, "")
+        self.assertIn("ERROR:", stderr)
+        self.assertIn("not found", stderr)
+
+    def test_package_manifest_rejects_invalid_file(self) -> None:
+        manifest_path = self.write_manifest(
+            '[package]\nname = "sample-app"\nversion = "invalid"\n'
+        )
+
+        result, stdout, stderr = self.invoke(
+            ["package", "manifest", str(manifest_path)]
+        )
+
+        self.assertEqual(result, EXIT_OPERATION_ERROR)
+        self.assertEqual(stdout, "")
+        self.assertIn("ERROR:", stderr)
+        self.assertNotIn("PASS:", stdout)
+
+    def test_package_lock_accepts_valid_file(self) -> None:
+        lockfile_path = self.write_lockfile()
+
+        result, stdout, stderr = self.invoke(
+            ["package", "lock", str(lockfile_path)]
+        )
+
+        self.assertEqual(result, EXIT_SUCCESS)
+        self.assertIn("PASS: package lockfile is valid", stdout)
+        self.assertIn("Package: sample-app@1.0.0", stdout)
+        self.assertIn("Locked dependencies: 1", stdout)
+        self.assertIn(f"sha256={'a' * 64}", stdout)
+        self.assertEqual(stderr, "")
+
+    def test_package_lock_reports_missing_file(self) -> None:
+        missing_path = self.root / "missing.lock"
+
+        result, stdout, stderr = self.invoke(
+            ["package", "lock", str(missing_path)]
+        )
+
+        self.assertEqual(result, EXIT_OPERATION_ERROR)
+        self.assertEqual(stdout, "")
+        self.assertIn("ERROR:", stderr)
+        self.assertIn("not found", stderr)
+
+    def test_package_lock_rejects_invalid_file(self) -> None:
+        invalid_data = {
+            "lockfile_version": 1,
+            "package": {
+                "name": "sample-app",
+                "version": "1.0.0",
+            },
+            "dependencies": [
+                {
+                    "name": "alpha",
+                    "version": "1.2.3",
+                    "sha256": "invalid-digest",
+                },
+            ],
+        }
+        lockfile_path = self.write_lockfile(invalid_data)
+
+        result, stdout, stderr = self.invoke(
+            ["package", "lock", str(lockfile_path)]
+        )
+
+        self.assertEqual(result, EXIT_OPERATION_ERROR)
+        self.assertEqual(stdout, "")
+        self.assertIn("ERROR:", stderr)
+        self.assertNotIn("PASS:", stdout)
+
+    def test_package_commands_use_default_filenames(self) -> None:
+        self.write_manifest()
+        self.write_lockfile()
+
+        previous_directory = Path.cwd()
+        try:
+            import os
+
+            os.chdir(self.root)
+
+            manifest_result, manifest_stdout, manifest_stderr = self.invoke(
+                ["package", "manifest"]
+            )
+            lock_result, lock_stdout, lock_stderr = self.invoke(
+                ["package", "lock"]
+            )
+        finally:
+            os.chdir(previous_directory)
+
+        self.assertEqual(manifest_result, EXIT_SUCCESS)
+        self.assertIn("PASS: package manifest is valid", manifest_stdout)
+        self.assertEqual(manifest_stderr, "")
+
+        self.assertEqual(lock_result, EXIT_SUCCESS)
+        self.assertIn("PASS: package lockfile is valid", lock_stdout)
+        self.assertEqual(lock_stderr, "")
+
     def test_unavailable_command_returns_unavailable_exit_code(self) -> None:
         result, stdout, stderr = self.invoke(["build"])
 
@@ -260,4 +430,4 @@ class CLITests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-        
+                                  
