@@ -24,6 +24,17 @@ VALID_SOURCE = (
     "}"
 )
 
+TYPE_ERROR_SOURCE = (
+    'function broken(): Int { '
+    'return "hello"; '
+    '}'
+)
+
+SEMANTIC_ERROR_SOURCE = (
+    "class Alpha extends Beta {} "
+    "class Beta extends Alpha {}"
+)
+
 
 class CLITests(unittest.TestCase):
     def setUp(self) -> None:
@@ -72,7 +83,7 @@ class CLITests(unittest.TestCase):
     def test_help_lists_supported_and_planned_commands(self) -> None:
         result, stdout, stderr = self.invoke(["--help"])
 
-        self.assertEqual(result, 0)
+        self.assertEqual(result, EXIT_SUCCESS)
         self.assertIn("check", stdout)
         self.assertIn("ir", stdout)
         self.assertIn("build", stdout)
@@ -81,7 +92,7 @@ class CLITests(unittest.TestCase):
     def test_version_does_not_invent_a_release_number(self) -> None:
         result, stdout, stderr = self.invoke(["--version"])
 
-        self.assertEqual(result, 0)
+        self.assertEqual(result, EXIT_SUCCESS)
         self.assertIn("version: unavailable", stdout)
         self.assertEqual(stderr, "")
 
@@ -123,12 +134,56 @@ class CLITests(unittest.TestCase):
         self.assertIn(".kpl", stderr)
 
     def test_check_propagates_syntax_errors(self) -> None:
-        source_path = self.write_source(
-            "function broken( {"
-        )
+        source_path = self.write_source("function broken( {")
 
         result, stdout, stderr = self.invoke(
             ["check", str(source_path)]
+        )
+
+        self.assertEqual(result, EXIT_OPERATION_ERROR)
+        self.assertEqual(stdout, "")
+        self.assertIn("ERROR:", stderr)
+
+    def test_check_propagates_type_errors(self) -> None:
+        source_path = self.write_source(TYPE_ERROR_SOURCE)
+
+        result, stdout, stderr = self.invoke(
+            ["check", str(source_path)]
+        )
+
+        self.assertEqual(result, EXIT_OPERATION_ERROR)
+        self.assertEqual(stdout, "")
+        self.assertIn("ERROR:", stderr)
+        self.assertNotIn("PASS:", stdout)
+
+    def test_ir_propagates_type_errors(self) -> None:
+        source_path = self.write_source(TYPE_ERROR_SOURCE)
+
+        result, stdout, stderr = self.invoke(
+            ["ir", str(source_path)]
+        )
+
+        self.assertEqual(result, EXIT_OPERATION_ERROR)
+        self.assertEqual(stdout, "")
+        self.assertIn("ERROR:", stderr)
+
+    def test_check_propagates_semantic_errors(self) -> None:
+        source_path = self.write_source(SEMANTIC_ERROR_SOURCE)
+
+        result, stdout, stderr = self.invoke(
+            ["check", str(source_path)]
+        )
+
+        self.assertEqual(result, EXIT_OPERATION_ERROR)
+        self.assertEqual(stdout, "")
+        self.assertIn("ERROR:", stderr)
+        self.assertNotIn("PASS:", stdout)
+
+    def test_ir_propagates_semantic_errors(self) -> None:
+        source_path = self.write_source(SEMANTIC_ERROR_SOURCE)
+
+        result, stdout, stderr = self.invoke(
+            ["ir", str(source_path)]
         )
 
         self.assertEqual(result, EXIT_OPERATION_ERROR)
@@ -196,10 +251,11 @@ class CLITests(unittest.TestCase):
                 )
 
     def test_missing_source_argument_is_rejected(self) -> None:
-        with self.assertRaises(SystemExit) as context:
-            main(["check"])
+        result, stdout, stderr = self.invoke(["check"])
 
-        self.assertEqual(context.exception.code, 2)
+        self.assertEqual(result, EXIT_ARGUMENT_ERROR)
+        self.assertEqual(stdout, "")
+        self.assertIn("usage:", stderr)
 
 
 if __name__ == "__main__":
