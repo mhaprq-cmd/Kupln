@@ -116,20 +116,43 @@ The following capabilities must not be described as implemented:
 
 These capabilities require their own implementation, tests, and verification.
 
-## 9. Remaining Acceptance Criteria
 
-Phase 10 must not be marked complete until its approved scope has been reviewed against the actual repository and the relevant checks pass.
+## 9. Acceptance Review and Deferred Work
 
-Remaining work includes:
+The Phase 10 implementation has been reviewed against the current repository.
 
-- Complete the CLI test coverage for manifest and lockfile validation.
-- Update the README to describe the implemented commands accurately.
-- Verify the relevant automated tests and Project Guard results.
-- Review the implemented manifest, lockfile, resolver, and integrity interfaces for consistency.
-- Confirm that documentation distinguishes implemented foundations from unavailable installation, distribution, and Registry capabilities.
-- Document any deliberately deferred requirements before deciding whether the phase can be closed for a narrower approved scope.
+The following acceptance items have been completed for the implemented package-management foundations:
 
-Future Registry, hosting, and paid-service work must remain separate from the current implementation scope.
+- Implement and test manifest validation and lockfile validation.
+- Implement deterministic lockfile serialization and atomic file replacement.
+- Implement deterministic dependency resolution against explicitly supplied package metadata.
+- Implement SHA-256 calculation and verification utilities.
+- Provide structured errors for package-management failures.
+- Integrate manifest and lockfile validation into the Developer Tools CLI.
+- Cover the implemented CLI validation paths with automated tests.
+- Update the README to accurately describe the implemented commands and current limitations.
+- Review the implemented manifest, lockfile, resolver, integrity, and CLI interfaces for consistency.
+- Verify the relevant automated tests and Project Guard results through GitHub Actions.
+- Document the boundary between implemented foundations and functionality that remains unavailable.
+
+These results support closing the implemented foundations portion of Phase 10. They do not establish that a complete package manager has been delivered.
+
+The following requirements remain deferred and must not be represented as implemented:
+
+- Package artifact creation and distribution.
+- Network-backed dependency resolution.
+- Dependency downloading and installation.
+- Integration with a public or private Kupln Registry.
+- Package publication and registry-hosting workflows.
+- Digital signatures and publisher authentication.
+- End-to-end verification and installation of downloaded package artifacts.
+
+Deferred requirements must be implemented and validated in their appropriate future phases. Registry integration belongs to Phase 11 and must not be treated as completed by the Phase 10 foundations.
+
+Before proceeding to Phase 11, the updated documentation must pass the repository's required GitHub Actions checks.
+
+Future Registry, hosting, and paid-service work must remain separate from the current Phase 10 implementation scope.
+
 
 ## 10. Development Rule
 
