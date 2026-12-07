@@ -13,6 +13,9 @@ _VERSION_PATTERN = re.compile(
     r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
     r"(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$"
 )
+_SHA256_PATTERN = re.compile(
+    r"^(?:sha256:)?[0-9a-fA-F]{64}$"
+)
 
 
 def validate_package_metadata(
@@ -40,12 +43,24 @@ def validate_package_metadata(
             raise ValueError("Artifact URL must be a string.")
 
         parsed = urlparse(metadata.artifact_url)
-        if parsed.scheme not in {"https"} or not parsed.netloc:
+        if (
+            parsed.scheme != "https"
+            or not parsed.netloc
+            or parsed.username is not None
+            or parsed.password is not None
+        ):
             raise ValueError("Artifact URL must be a valid HTTPS URL.")
 
     if metadata.integrity is not None:
-        if not isinstance(metadata.integrity, str) or not metadata.integrity.strip():
-            raise ValueError("Integrity information must not be empty.")
+        if (
+            not isinstance(metadata.integrity, str)
+            or not _SHA256_PATTERN.fullmatch(metadata.integrity)
+        ):
+            raise ValueError(
+                "Integrity must be a SHA-256 digest containing "
+                "64 hexadecimal characters, optionally prefixed "
+                "with 'sha256:'."
+            )
 
     for field_name, values in (
         ("dependencies", metadata.dependencies),
@@ -62,3 +77,4 @@ def validate_package_metadata(
                 raise ValueError(f"Invalid value in {field_name}.")
 
     return metadata
+                
