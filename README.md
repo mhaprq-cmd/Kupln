@@ -715,62 +715,76 @@ Every new component must answer four questions:
 If a component cannot answer these questions, it should not be added merely to make the repository appear more complete.
 
 ---
-28. Project Status
-Current Stage: Compiler Foundations — Phase 7 Completed, Phase 8 Planned
-Kupln is being developed through controlled, validated stages. The project focuses on building a reliable programming-language foundation and compiler pipeline before expanding into the broader toolchain, runtime, and platform ecosystem.
-Completed and Validated Components
+
+## 28. Project Status
+
+Current Stage: Compiler Foundations and Initial Developer Tools
+
+Kupln is being developed through controlled phases. Each phase is considered complete only within its documented scope and after the applicable implementation and validation requirements have been satisfied.
+
+### Completed and Validated Foundations
+
 The repository includes the following foundational components:
-Project Guard: Repository validation integrated into GitHub Actions.
-Bootstrap Infrastructure: Initial source-loading and host-side development foundations.
-Lexer: Initial lexical-analysis implementation and associated tests.
-Parser and AST: Initial parsing infrastructure and abstract syntax tree.
-Phase 6 — Type System: Type definitions, type environments, declaration checking, expression checking, and the main type checker.
-Phase 7 — Semantic Analysis: Semantic-analysis implementation, integration with the bootstrap pipeline, and dedicated tests. Duplicate type declarations, including repeated declarations such as class User within the same applicable scope, are rejected.
-The listed components represent the implemented foundations and their documented scope. They do not imply that every planned language feature or compiler capability is complete.
-Validation Status
-The following validation results have previously been reported:
-GitHub Actions: Run #93 completed successfully.
-Phase 6 Bootstrap Tests: 52 tests passed in the previously reported test run.
-Phase 7 Semantic Analysis: Dedicated semantic-analysis tests were added and reported as passing.
-Phase 7 Pipeline Integration: Dedicated pipeline tests were added and reported as passing.
-Previously confirmed GitHub Actions run:
-https://github.com/mhaprq-cmd/Kupln/actions/runs/37990112700
-These results belong to their respective revisions and test runs. They do not prove that the latest repository revision has passed every test or that the complete Kupln compiler is production-ready.
-Phase Status
-Phase 6 — Type System: CLOSED.
-Phase 7 — Semantic Analysis: CLOSED — implementation and verification reported complete, including duplicate type-declaration handling.
-Phase 8 — Intermediate Representation (IR): PLANNED — the initial scope and documentation baseline are being established before implementation.
-Phase completion applies only to the defined scope and acceptance criteria of each phase. It does not imply completion of later compiler stages.
-Phase 8 — Intermediate Representation (IR)
-The next planned stage is to introduce an initial, platform-independent Intermediate Representation (IR) and define how supported AST structures are converted into it.
-The initial implementation is expected to establish:
-A clear and consistent IR data model.
-Explicit representations for supported language constructs.
-A defined lowering process from supported AST nodes to IR.
-Integration with the existing bootstrap pipeline.
-Preservation of existing type-checking and semantic-validation behavior.
-Explicit errors for unsupported or invalid constructs.
-Focused unit tests and regression tests.
-Documentation of the IR structure, conversion rules, limitations, and acceptance criteria.
- initial IR stage is intended to establish a stable intermediate compiler layer without prematurely introducing platform-specific implementation details.
-The following capabilities are outside the initial Phase 8 scope unless separately specified and approved:
- optimization.
-Native machine-code generation.
-Platform-specific compiler backends.
-Runtime execution.
-A complete runtime environment.
-Self-hosting.
-Unrelated language features that are not required to establish the initial IR.
-Remaining Work
-Further development is expected to cover subsequent compiler stages and, in later phases, the runtime, standard library, SDK, developer tools, package management, Registry integration, native platform backends, and progressive self-hosting.
-These capabilities remain planned work unless their implementation and validation are confirmed in the repository.
-The project must preserve a clear distinction between implemented functionality, tested functionality, documented plans, and future goals. Documentation must reflect the actual repository state rather than anticipated results.
-Development and Validation Cycle
+
+- **Project Guard:** Repository validation integrated into GitHub Actions.
+- **Bootstrap Infrastructure:** Initial source-loading and host-side development foundations.
+- **Lexer:** Initial lexical-analysis implementation and tests.
+- **Parser and AST:** Initial parsing infrastructure and abstract syntax tree.
+- **Phase 6 — Type System:** Type definitions, type environments, declaration checking, expression checking, and the main type checker.
+- **Phase 7 — Semantic Analysis:** Semantic-analysis implementation, pipeline integration, and dedicated tests.
+- **Phase 8 — Intermediate Representation (IR):** Initial platform-independent IR model, lowering implementation, pipeline integration, and tests.
+- **Phase 9 — Developer Tools:** Initial Python-based CLI, supported source-analysis and IR commands, explicit reporting of unavailable capabilities, and CLI tests.
+
+These components represent their implemented scope. They do not establish that every planned language feature or compiler capability is complete.
+
+### Current CLI Capabilities
+
+The initial CLI provides:
+
+- `kupln check <source.kpl>` — validates source using the existing analysis pipeline.
+- `kupln ir <source.kpl>` — generates and displays the currently supported IR as JSON.
+- `kupln --help` — displays command help.
+- `kupln --version` — reports that version metadata is not configured.
+
+The CLI also recognizes planned commands, including `build`, `run`, `test`, `package`, `publish`, `format`, `lint`, and `debug`. These commands explicitly report that their capabilities are unavailable; their presence does not mean those subsystems have been implemented.
+
+The current CLI is a Python bootstrap tool. It is not yet a production-native Kupln executable and does not provide executable generation, a Kupln runtime, or execution of Kupln programs.
+
+### Validation Status
+
+GitHub Actions validates the repository through Project Guard and the applicable bootstrap tests.
+
+The latest confirmed successful run for the initial Developer Tools tests should be used to establish the status of that revision. Earlier successful runs apply only to the revisions and checks that actually executed.
+
+A successful test suite does not establish that unimplemented compiler backends, runtime execution, package management, Registry integration, or native platform support are available.
+
+### Phase Status
+
+- **Phase 6 — Type System:** CLOSED within its documented scope.
+- **Phase 7 — Semantic Analysis:** CLOSED within its documented scope.
+- **Phase 8 — Intermediate Representation (IR):** Implemented and validated within its initial documented scope.
+- **Phase 9 — Developer Tools:** Initial CLI implementation and automated tests established; further work remains subject to the phase acceptance criteria.
+
+Phase completion applies only to the defined scope and verified acceptance criteria. It does not imply completion of later compiler stages or the entire Kupln ecosystem.
+
+### Remaining Work
+
+Further development is expected to cover subsequent compiler stages and, in later phases, optimization, code generation, runtime execution, the standard library, SDKs, package management, Registry integration, platform backends, and progressive self-hosting.
+
+These capabilities remain future work unless their implementation and validation are confirmed in the repository.
+
+### Development and Validation Cycle
+
 Kupln follows this development cycle:
+
 Inspect → Implement → Validate → Test → Fix Verified Issues → Validate Again
-Each stage must build on the existing repository state, preserve previously validated behavior, and introduce only the changes required by its approved scope.
-Tests and validation results must be reported according to the revision on which they were executed. A successful earlier run must not be presented as confirmation that a later revision has passed.
-Project Status Principle: Only actual repository state and verified results should be used to describe implementation and validation status. Planned features must not be described as completed.
+
+Each change must build on the actual repository state, preserve previously validated behavior, and remain within its approved scope.
+
+Validation results must be reported according to the revision on which they were executed. A successful earlier run must not be presented as proof that a later revision has passed.
+
+**Project Status Principle:** Only actual repository state and verified results should be used to describe implementation and validation status. Planned features must not be described as completed.
+
 ---
 
 29. Guiding Principle
