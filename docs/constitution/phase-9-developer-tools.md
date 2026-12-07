@@ -2,8 +2,6 @@ Phase 9 — Developer Tools
 
 1. Document Status
 
-1. Document Status
-
 Phase: 9
 Name: Developer Tools
 Status: Implemented and Validated — Initial Scope
