@@ -715,6 +715,7 @@ Every new component must answer four questions:
 If a component cannot answer these questions, it should not be added merely to make the repository appear more complete.
 
 ---
+
 28. Project Status
 
 Current Stage: Compiler Foundations and Initial Developer Tools
@@ -732,9 +733,9 @@ The repository includes the following foundational components:
 - Phase 6 — Type System: Type definitions, type environments, declaration checking, expression checking, and the main type checker.
 - Phase 7 — Semantic Analysis: Semantic-analysis implementation, pipeline integration, and dedicated tests.
 - Phase 8 — Intermediate Representation (IR): Initial platform-independent IR model, lowering implementation, pipeline integration, and tests.
-- Phase 9 — Developer Tools: Initial Python-based CLI, source-analysis and IR commands, explicit reporting of unavailable capabilities, and automated CLI tests.
+- Phase 9 — Developer Tools: Initial Python-based CLI, supported source-analysis and IR commands, help and version reporting, explicit reporting of unavailable capabilities, documented exit behavior, and automated CLI tests.
 
-These components represent their implemented scope. They do not establish that every planned language feature or compiler capability is complete.
+These components are complete only within their implemented and validated scope. They do not establish that every planned language feature or compiler capability is complete.
 
 Current CLI Capabilities
 
@@ -745,7 +746,7 @@ The bootstrap CLI currently supports the following operations:
 - "--help" — displays CLI usage information.
 - "--version" — reports that version metadata is not configured.
 
-The current implementation can be invoked through Python from the repository root:
+The CLI can be invoked through Python from the repository root:
 
 python -m bootstrap.cli --help
 python -m bootstrap.cli --version
@@ -791,7 +792,7 @@ Validation Status
 
 GitHub Actions runs the repository's configured Project Guard and bootstrap tests. A successful workflow confirms only the checks that actually executed against that revision.
 
-The latest confirmed successful CLI-test revision establishes that the tests included in that run passed. It does not establish that unimplemented compiler backends, runtime execution, package management, Registry integration, or native platform support are available.
+The initial Developer Tools scope has passed the configured Project Guard and Bootstrap tests in the verified GitHub Actions run for commit "de284071f0c4b4eee4bf57e87b06a82c42612ab1". This result validates that revision and the checks that ran; subsequent revisions must be validated independently.
 
 Validation status must always correspond to the actual commit and workflow results. An earlier successful run must not be treated as proof that a later revision has passed.
 
@@ -800,7 +801,7 @@ Phase Status
 - Phase 6 — Type System: Closed within its documented scope.
 - Phase 7 — Semantic Analysis: Closed within its documented scope.
 - Phase 8 — Intermediate Representation (IR): Implemented and validated within its initial documented scope.
-- Phase 9 — Developer Tools: Initial CLI implementation and automated tests are established. Phase closure remains subject to its documented acceptance criteria and verified repository state.
+- Phase 9 — Developer Tools: Initial scope implemented and validated. This includes the Python CLI, supported source-analysis and IR operations, error handling, unavailable-command reporting, and automated tests. The phase status does not imply that planned commands or future toolchain subsystems are operational.
 
 Phase completion applies only to the explicitly defined scope. It does not imply completion of later compiler stages or the entire Kupln ecosystem.
 
