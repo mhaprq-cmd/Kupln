@@ -2,20 +2,24 @@ Phase 9 — Developer Tools
 
 1. Document Status
 
+1. Document Status
+
 Phase: 9
 Name: Developer Tools
-Status: Planned — Documentation Baseline
+Status: Implemented and Validated — Initial Scope
 Project: Kupln
 Source Extension: ".kpl"
 Repository: https://github.com/mhaprq-cmd/Kupln
 Primary Branch: "main"
 Document Location: "docs/constitution/phase-9-developer-tools.md"
 
-This document defines the initial architectural scope, implementation boundaries, validation requirements, and acceptance criteria for Kupln Developer Tools.
+This document defines the architecture, implementation boundaries, validation requirements, and acceptance criteria for Kupln Developer Tools.
 
-This is a specification for planned work. It does not claim that the CLI, build commands, debugging tools, or other developer tools have already been implemented.
+The initial Python-based CLI implementation provides source-analysis and intermediate-representation commands, help and version reporting, argument validation, diagnostic handling, documented exit codes, and explicit reporting of unavailable capabilities.
 
-The exact command-line interface must be established through repository inspection, architectural review, and validation before implementation.
+The initial scope has been implemented and its automated tests have passed in the verified GitHub Actions workflow. This status applies only to the initial scope and does not claim that planned compiler, runtime, packaging, publishing, formatting, linting, or debugging capabilities are operational.
+
+The exact behavior and limitations of every command must remain consistent with the repository implementation and verified test results.
 
 ---
 
