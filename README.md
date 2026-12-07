@@ -824,13 +824,28 @@ Phase Status
 
 Phase completion applies only to the explicitly defined scope. It does not imply completion of later compiler stages or the entire Kupln ecosystem.
 
+
 Remaining Work
 
-Subsequent development is expected to cover the remaining compiler stages, optimization, code generation, runtime execution, the standard library, SDKs, and platform backends.
+The implemented foundations of Phase 10 have been reviewed against the repository, and the required Project Guard and bootstrap test checks have passed for the verified revisions.
 
-Package-management work still requires a review of the implemented interfaces and validation results before Phase 10 can be considered for closure. Package artifact creation, dependency downloading and installation, publication workflows, and Registry integration remain future work.
+Phase 10 remains partially implemented because its scope does not yet include a complete package creation, distribution, download, or installation workflow.
 
-These capabilities must remain identified as planned until their implementations and validation requirements have been satisfied.
+Phase 11 — Registry Integration is the next planned development phase. It must build on the existing package-management foundations and define the Registry integration architecture before implementing network-backed package discovery or distribution.
+
+The following capabilities remain future work and must not be described as implemented:
+
+- Package artifact creation and distribution.
+- Network-backed package and version discovery.
+- Dependency downloading and installation.
+- Registry integration and package publication.
+- Digital signatures and publisher authentication.
+- End-to-end verification and installation of downloaded package artifacts.
+
+Each capability must be implemented and validated within its approved phase before being reported as available.
+
+These limitations remain until their corresponding implementations and validation requirements have been satisfied.
+
 
 Development and Validation Cycle
 
