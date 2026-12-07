@@ -1,11 +1,9 @@
-"""Artifact downloading and SHA-256 verification for Kupln."""
+"""Secure package artifact downloading and integrity verification."""
 
 from __future__ import annotations
 
 import hashlib
-import hmac
-import os
-import tempfile
+import re
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -17,16 +15,11 @@ from .transport import (
 )
 
 
+_SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+
+
 class ArtifactError(Exception):
-    """Base exception for artifact operations."""
-
-
-class ArtifactDownloadError(ArtifactError):
-    """Raised when an artifact cannot be downloaded."""
-
-
-class ArtifactIntegrityError(ArtifactError):
-    """Raised when an artifact fails SHA-256 verification."""
+    """Raised when an artifact cannot be safely downloaded or verified."""
 
 
 def download_artifact(
@@ -37,74 +30,84 @@ def download_artifact(
     timeout: float = DEFAULT_TIMEOUT,
     max_bytes: int = DEFAULT_MAX_RESPONSE_BYTES,
 ) -> Path:
-    """Download an HTTPS artifact and verify its SHA-256 digest.
+    """Download an HTTPS artifact, verify SHA-256, and write it atomically."""
+    if not isinstance(url, str) or not url.strip():
+        raise ValueError("Artifact URL must be a non-empty string.")
 
-    The destination is updated only after the downloaded bytes pass
-    digest verification. The expected digest must be 64 hexadecimal
-    characters.
-    """
     parsed = urlparse(url)
-    if parsed.scheme != "https" or not parsed.netloc:
-        raise ValueError("Artifact URL must be a valid HTTPS URL.")
-
-    if (
-        not isinstance(expected_sha256, str)
-        or len(expected_sha256) != 64
-        or any(c not in "0123456789abcdefABCDEF" for c in expected_sha256)
-    ):
-        raise ValueError("Expected SHA-256 must contain 64 hexadecimal characters.")
-
-    if max_bytes <= 0:
-        raise ValueError("Maximum artifact size must be greater than zero.")
-
-    target = Path(destination)
-    target.parent.mkdir(parents=True, exist_ok=True)
 
     try:
+        valid_port = parsed.port is None or 1 <= parsed.port <= 65535
+    except ValueError:
+        valid_port = False
+
+    if (
+        parsed.scheme != "https"
+        or not parsed.hostname
+        or not valid_port
+        or parsed.username is not None
+        or parsed.password is not None
+    ):
+        raise ValueError(
+            "Artifact URL must be a valid HTTPS URL without credentials."
+        )
+
+    if not isinstance(expected_sha256, str) or not _SHA256_RE.fullmatch(
+        expected_sha256
+    ):
+        raise ValueError(
+            "Expected SHA-256 must contain exactly 64 hexadecimal characters."
+        )
+
+    if (
+        not isinstance(timeout, (int, float))
+        or isinstance(timeout, bool)
+        or timeout <= 0
+    ):
+        raise ValueError("Timeout must be a positive number.")
+
+    if (
+        not isinstance(max_bytes, int)
+        or isinstance(max_bytes, bool)
+        or max_bytes <= 0
+    ):
+        raise ValueError("Maximum artifact size must be a positive integer.")
+
+    target = Path(destination)
+    parent = target.parent
+
+    try:
+        parent.mkdir(parents=True, exist_ok=True)
         content = get_bytes(
             url,
             timeout=timeout,
             max_response_bytes=max_bytes,
         )
-    except (RegistryTransportError, ValueError) as exc:
-        raise ArtifactDownloadError(
-            f"Could not download artifact: {exc}"
-        ) from exc
+    except (RegistryTransportError, OSError, ValueError) as exc:
+        raise ArtifactError(f"Artifact download failed: {exc}") from exc
 
-    actual_digest = hashlib.sha256(content).hexdigest()
-    if not hmac.compare_digest(
-        actual_digest.lower(),
-        expected_sha256.lower(),
-    ):
-        raise ArtifactIntegrityError(
-            "Artifact SHA-256 digest does not match expected value."
-        )
+    if not isinstance(content, bytes):
+        raise ArtifactError("Artifact transport returned an invalid response.")
 
-    temporary_path: Path | None = None
+    actual_sha256 = hashlib.sha256(content).hexdigest()
+
+    if actual_sha256.lower() != expected_sha256.lower():
+        raise ArtifactError("Artifact SHA-256 integrity check failed.")
+
+    temporary = target.with_name(target.name + ".tmp")
+
     try:
-        with tempfile.NamedTemporaryFile(
-            mode="wb",
-            dir=target.parent,
-            prefix=f".{target.name}.",
-            suffix=".tmp",
-            delete=False,
-        ) as temporary_file:
-            temporary_path = Path(temporary_file.name)
-            temporary_file.write(content)
-            temporary_file.flush()
-            os.fsync(temporary_file.fileno())
+        with temporary.open("wb") as file:
+            file.write(content)
+            file.flush()
 
-        os.replace(temporary_path, target)
-        temporary_path = None
-        return target
+        temporary.replace(target)
     except OSError as exc:
-        raise ArtifactDownloadError(
-            f"Could not save verified artifact: {exc}"
-        ) from exc
-    finally:
-        if temporary_path is not None:
-            try:
-                temporary_path.unlink(missing_ok=True)
-            except OSError:
-                pass
-  
+        try:
+            temporary.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise ArtifactError(f"Could not save artifact: {exc}") from exc
+
+    return target
+        
