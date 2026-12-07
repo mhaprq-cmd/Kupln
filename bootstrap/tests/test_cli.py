@@ -51,7 +51,14 @@ class CLITests(unittest.TestCase):
             contextlib.redirect_stdout(stdout),
             contextlib.redirect_stderr(stderr),
         ):
-            result = main(arguments)
+            try:
+                result = main(arguments)
+            except SystemExit as exc:
+                result = (
+                    exc.code
+                    if isinstance(exc.code, int)
+                    else EXIT_OPERATION_ERROR
+                )
 
         return result, stdout.getvalue(), stderr.getvalue()
 
@@ -197,4 +204,4 @@ class CLITests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-  
+        
