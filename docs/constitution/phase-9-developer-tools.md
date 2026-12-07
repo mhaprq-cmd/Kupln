@@ -591,11 +591,27 @@ Each of those capabilities must satisfy its own implementation and validation re
 Future changes must preserve the distinction between the CLI interface and the subsystems that provide its functionality.
 
 ---
-
 22. Final Status
-Phase 9 — Developer Tools: PLANNED — Documentation Baseline
-This document establishes the initial requirements and boundaries for Kupln Developer Tools.
-The next action after this document is added is to review it against the current repository, the completed Phase 8 implementation, the existing tests, and the Project Guard rules.
-Implementation must begin only after that review confirms the scope, dependencies, and acceptance criteria.
-The project must continue to report only verified implementation and test results.
-Project Principle: A documented capability is a specification, not an implementation. A command is complete only when its behavior exists, its errors are handled correctly, and its requirements have been validated.
+
+Phase 9 — Developer Tools: IMPLEMENTED AND VALIDATED — INITIAL SCOPE
+
+The initial Developer Tools scope has been implemented and validated through the repository's automated tests and Project Guard workflow.
+
+The verified initial scope includes:
+
+- A Python-based CLI entry point.
+- Command dispatch for supported operations.
+- Source analysis through the existing Kupln pipeline.
+- Intermediate representation output in JSON format.
+- Help and version reporting.
+- Argument and input validation.
+- Diagnostic handling and documented exit codes.
+- Explicit reporting of unavailable capabilities.
+- Automated CLI tests covering supported operations and relevant error conditions.
+- Documentation of the implemented behavior and known limitations.
+
+This completion status is limited to the initial Developer Tools scope. It does not mean that every planned CLI command is operational, nor does it establish the availability of a production compiler, executable generation, a runtime, a package manager, a public Registry, native platform backends, a complete formatter, a linter, or a debugger.
+
+Future changes must preserve the separation between the CLI interface and the subsystems that provide its functionality. New capabilities must be implemented and validated before they are described as available.
+
+Project Principle: A documented capability is a specification, not an implementation. A capability is considered implemented only when its behavior exists and its applicable requirements have been validated.
