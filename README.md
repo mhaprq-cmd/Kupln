@@ -734,6 +734,7 @@ The repository includes the following foundational components:
 - Phase 7 — Semantic Analysis: Semantic-analysis implementation, pipeline integration, and dedicated tests.
 - Phase 8 — Intermediate Representation (IR): Initial platform-independent IR model, lowering implementation, pipeline integration, and tests.
 - Phase 9 — Developer Tools: Initial Python-based CLI, supported source-analysis and IR commands, help and version reporting, explicit reporting of unavailable capabilities, documented exit behavior, and automated CLI tests.
+- Phase 10 — Package Manager Foundations: Manifest and lockfile validation, deterministic dependency resolution against supplied package metadata, SHA-256 integrity utilities, structured package errors, CLI validation commands, and automated tests within the implemented scope. Package installation, artifact distribution, and Registry integration remain unavailable.
 
 These components are complete only within their implemented and validated scope. They do not establish that every planned language feature or compiler capability is complete.
 
@@ -743,8 +744,15 @@ The bootstrap CLI currently supports the following operations:
 
 - "check <source.kpl>" — analyzes a Kupln source file using the implemented analysis pipeline.
 - "ir <source.kpl>" — analyzes a source file and emits the currently supported intermediate representation as JSON.
+- "package manifest [path]" — validates a package manifest and reports its package metadata and dependencies.
+- "package lock [path]" — validates a package lockfile and reports its package metadata and locked dependencies.
 - "--help" — displays CLI usage information.
 - "--version" — reports that version metadata is not configured.
+
+The package commands use these default filenames when no path is supplied:
+
+- "kupln.toml" for "package manifest".
+- "kupln.lock" for "package lock".
 
 The CLI can be invoked through Python from the repository root:
 
@@ -752,12 +760,16 @@ python -m bootstrap.cli --help
 python -m bootstrap.cli --version
 python -m bootstrap.cli check path/to/program.kpl
 python -m bootstrap.cli ir path/to/program.kpl
+python -m bootstrap.cli package manifest
+python -m bootstrap.cli package lock
 
-Replace "path/to/program.kpl" with the path to an existing Kupln source file.
+Replace "path/to/program.kpl" with the path to an existing Kupln source file. A different manifest or lockfile path may be supplied as an argument to its corresponding package command.
 
 The repository does not yet establish an installed standalone "kupln" executable. The commands shown above use the Python bootstrap module directly.
 
 The IR command produces an inspection artifact, not an executable program.
+
+The package commands validate metadata files. They do not download, install, or publish packages.
 
 Planned CLI Commands
 
@@ -766,13 +778,14 @@ The CLI recognizes additional planned commands, including:
 - "build"
 - "run"
 - "test"
-- "package"
 - "publish"
 - "format"
 - "lint"
 - "debug"
 
 These commands report that their capabilities are unavailable. Their presence in the CLI does not mean the corresponding subsystems have been implemented.
+
+The "package" command currently supports only the "manifest" and "lock" validation subcommands. Invoking "package" without a supported subcommand does not provide a complete package-management workflow.
 
 Current Toolchain Limitations
 
@@ -782,11 +795,16 @@ The current bootstrap CLI is an early developer tool. It does not yet provide:
 - Executable code generation and a complete build pipeline.
 - A Kupln runtime capable of executing compiled programs.
 - A completed standard library or production SDK.
-- An operational package manager or public Registry.
+- Package artifact creation, dependency downloading, or package installation.
+- Network-backed dependency resolution or a public Kupln Registry.
+- Package publishing and distribution workflows.
+- Digital signatures and complete publisher-authentication workflows.
 - Production platform backends for native application development.
 - A complete formatter, linter, debugger, or test runner for Kupln projects.
 
-These capabilities remain future work unless their implementation and validation are established in the repository.
+The package-management implementation currently provides metadata validation, lockfile handling, deterministic dependency resolution against supplied metadata, SHA-256 utilities, structured errors, and CLI validation commands. These are foundational capabilities, not a complete package manager.
+
+These limitations remain until their corresponding implementations and validation requirements have been satisfied.
 
 Validation Status
 
@@ -802,12 +820,15 @@ Phase Status
 - Phase 7 — Semantic Analysis: Closed within its documented scope.
 - Phase 8 — Intermediate Representation (IR): Implemented and validated within its initial documented scope.
 - Phase 9 — Developer Tools: Initial scope implemented and validated. This includes the Python CLI, supported source-analysis and IR operations, error handling, unavailable-command reporting, and automated tests. The phase status does not imply that planned commands or future toolchain subsystems are operational.
+- Phase 10 — Package Manager: Partially implemented. Metadata validation, lockfile handling, deterministic resolution against supplied metadata, integrity utilities, and CLI validation commands are implemented within their documented scope. Package installation, artifact distribution, and Registry integration remain unavailable.
 
 Phase completion applies only to the explicitly defined scope. It does not imply completion of later compiler stages or the entire Kupln ecosystem.
 
 Remaining Work
 
-Subsequent development is expected to cover the remaining compiler stages, optimization, code generation, runtime execution, the standard library, SDKs, package management, Registry integration, platform backends, and progressive self-hosting.
+Subsequent development is expected to cover the remaining compiler stages, optimization, code generation, runtime execution, the standard library, SDKs, and platform backends.
+
+Package-management work still requires a review of the implemented interfaces and validation results before Phase 10 can be considered for closure. Package artifact creation, dependency downloading and installation, publication workflows, and Registry integration remain future work.
 
 These capabilities must remain identified as planned until their implementations and validation requirements have been satisfied.
 
@@ -820,6 +841,7 @@ Inspect → Implement → Validate → Test → Fix Verified Issues → Validate
 Each change must build on the actual repository state, preserve previously validated behavior, and remain within its approved scope.
 
 Project Status Principle: Only actual repository state and verified results should be used to describe implementation and validation status. Planned features must not be described as completed.
+
 
 ---
 
