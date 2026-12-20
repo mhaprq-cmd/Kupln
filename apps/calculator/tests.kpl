@@ -1,0 +1,17 @@
+import "./main.kpl";
+
+function test_addition(): Bool {
+    return add(7, 3) == 10;
+}
+
+function test_subtraction(): Bool {
+    return subtract(7, 3) == 4;
+}
+
+function test_multiplication(): Bool {
+    return multiply(7, 3) == 21;
+}
+
+function test_division(): Bool {
+    return divide(8, 2) == 4;
+}
